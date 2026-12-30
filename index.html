@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-preview-bg="checkerboard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="Prepare uniform 1:1 transparent WebP e-commerce category images under 200 KB with optional client-side AI background removal, smart auto-trim, and Gemini AI category naming." />
+  <title>Category WebP Studio — E-Commerce Image Optimizer</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Full-window Drag Overlay when dragging files over workspace -->
+  <div id="windowDropOverlay" class="window-drop-overlay" aria-hidden="true">
+    <div class="window-drop-box">
+      <div class="drop-icon-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+      </div>
+      <h2>Drop images to process</h2>
+      <p>Smart auto-trim • 1:1 transparent canvas • Guaranteed &lt; 200 KB WebP</p>
+    </div>
+  </div>
+
+  <!-- Top Header & Gemini API Settings Bar -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-checker"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Category WebP Studio</h1>
+            <span class="spec-pill">1:1 Alpha • &lt;200 KB</span>
+          </div>
+          <p class="brand-subtitle">E-commerce category image preparation &amp; AI naming suite</p>
+        </div>
+      </div>
+
+      <div class="header-right-actions">
+        <!-- Install PWA Button (Automatically shown when Chrome/Edge offers installation) -->
+        <button
+          type="button"
+          id="installPwaBtn"
+          class="btn btn-install btn-sm hidden"
+          title="Install Category WebP Studio as a desktop app"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          <span>Install App</span>
+        </button>
+
+        <!-- Gemini API Key Settings Bar -->
+        <form id="apiKeyForm" class="api-key-bar" autocomplete="off" aria-label="Gemini API Settings">
+          <div class="api-status-indicator" id="apiStatusBadge" title="Gemini Vision AI status">
+            <span class="status-dot" id="apiStatusDot"></span>
+            <span class="status-label" id="apiStatusText">No API Key</span>
+          </div>
+
+          <div class="api-input-wrap">
+            <svg class="key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+            <input
+              type="password"
+              id="geminiApiKeyInput"
+              placeholder="Paste Gemini API Key (gemini-2.5-flash)..."
+              aria-label="Gemini API Key"
+              spellcheck="false"
+            />
+            <button
+              type="button"
+              id="toggleKeyVisibilityBtn"
+              class="icon-ghost-btn"
+              title="Show or hide API key"
+              aria-label="Toggle API key visibility"
+            >
+              <svg id="eyeIconOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeIconClosed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="clearApiKeyBtn"
+              class="icon-ghost-btn hidden"
+              title="Clear saved API key"
+              aria-label="Clear saved API key"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" id="saveApiKeyBtn" class="btn btn-secondary btn-sm">
+            Save Key
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Studio Controls Strip: Canvas + Auto BG Removal (Default OFF) + Auto-Trim + Safe Padding + Preview Swatches -->
+    <div class="studio-controls-strip" role="region" aria-label="Canvas, Background Removal, Padding, and Preview Controls">
+      <div class="studio-controls-inner">
+        <!-- 1. Canvas Size + Optional Auto BG Removal + Auto-Trim + Safe Padding Slider -->
+        <div class="controls-cluster">
+          <div class="setting-item canvas-size-control">
+            <label for="canvasSizeSelect">Canvas</label>
+            <select id="canvasSizeSelect" title="1:1 Square Canvas Output Resolution">
+              <option value="800">800 × 800 px</option>
+              <option value="1000" selected>1000 × 1000 px</option>
+              <option value="1200">1200 × 1200 px</option>
+              <option value="1500">1500 × 1500 px</option>
+            </select>
+          </div>
+
+          <div class="controls-sep" aria-hidden="true"></div>
+
+          <!-- Optional Client-Side Auto Background Removal (Default OFF so transparent PNGs stay untouched) -->
+          <label
+            class="bgremove-switch"
+            id="autoBgRemoveLabel"
+            title="Optional client-side AI background removal (@imgly/background-removal). Default OFF so already-transparent PNGs stay untouched."
+          >
+            <input type="checkbox" id="autoBgRemoveCheckbox" />
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+            <span class="bgremove-label-text">Auto BG Removal</span>
+            <span class="bgremove-state-pill" id="autoBgRemoveStatePill">OFF</span>
+          </label>
+
+          <div class="controls-sep" aria-hidden="true"></div>
+
+          <label class="autotrim-toggle" title="Automatically trim excess transparent pixels around each product before centering">
+            <input type="checkbox" id="autoTrimCheckbox" checked />
+            <span class="autotrim-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span class="autotrim-label">Auto-Trim</span>
+          </label>
+
+          <div class="padding-slider-group">
+            <label for="paddingRangeInput" class="padding-label">Safe Padding</label>
+            <input
+              type="range"
+              id="paddingRangeInput"
+              min="0"
+              max="25"
+              step="1"
+              value="10"
+              aria-label="Safe padding margin percentage (0% to 25%)"
+            />
+            <button
+              type="button"
+              id="paddingValueBtn"
+              class="padding-readout"
+              title="Click to reset safe padding to 10% default"
+            >10%</button>
+          </div>
+        </div>
+
+        <!-- 2. Background Preview Swatches (Visual Check Only — Export Remains Transparent) -->
+        <div class="preview-bg-cluster" role="group" aria-label="Preview Background Swatches">
+          <span class="preview-bg-label">Preview BG</span>
+          <div class="swatch-list">
+            <button
+              type="button"
+              class="bg-swatch swatch-checker active"
+              data-bg="checkerboard"
+              aria-pressed="true"
+              title="Checkerboard (Verify alpha transparency)"
+            >
+              <span class="swatch-chip chip-checker" aria-hidden="true"></span>
+              <span class="swatch-name">Checker</span>
+            </button>
+            <button
+              type="button"
+              class="bg-swatch"
+              data-bg="white"
+              aria-pressed="false"
+              title="Pure White #FFFFFF (Visual check only — exported WebP stays transparent)"
+            >
+              <span class="swatch-chip chip-white" aria-hidden="true"></span>
+              <span class="swatch-name">White</span>
+            </button>
+            <button
+              type="button"
+              class="bg-swatch"
+              data-bg="cream"
+              aria-pressed="false"
+              title="Soft Cream #F4EDE6 (Visual check only — exported WebP stays transparent)"
+            >
+              <span class="swatch-chip chip-cream" aria-hidden="true"></span>
+              <span class="swatch-name">Cream</span>
+            </button>
+            <button
+              type="button"
+              class="bg-swatch"
+              data-bg="dark"
+              aria-pressed="false"
+              title="Dark #0D1017 (Visual check only — exported WebP stays transparent)"
+            >
+              <span class="swatch-chip chip-dark" aria-hidden="true"></span>
+              <span class="swatch-name">Dark</span>
+            </button>
+          </div>
+          <span class="export-alpha-note" title="Preview swatches never affect output files">Export: Transparent</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace-container">
+    <input
+      type="file"
+      id="fileInput"
+      multiple
+      accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif"
+      class="sr-only"
+    />
+
+    <!-- Empty State / Primary Drag & Drop Zone -->
+    <section id="emptyDropzoneSection" class="dropzone-section">
+      <div
+        id="dropzone"
+        class="dropzone-card"
+        role="button"
+        tabindex="0"
+        aria-label="Drag and drop images here, or click to select files"
+      >
+        <div class="dropzone-preview-graphic" aria-hidden="true">
+          <div class="graphic-checker-card preview-surface">
+            <div class="graphic-safe-frame"></div>
+            <div class="graphic-badge">&lt; 200 KB</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+        </div>
+
+        <h2 class="dropzone-title">Drag &amp; drop category images here</h2>
+        <p class="dropzone-desc">
+          Drop <strong>1 or multiple</strong> PNG, JPG, WebP, or AVIF images — or
+          <span class="browse-link">click to browse files</span>
+        </p>
+
+        <div class="pipeline-pills">
+          <div class="pipeline-pill">
+            <span class="pill-icon" id="dropzoneBgIcon">BG</span>
+            <span id="dropzoneBgHint">BG Removal OFF (Preserves PNG Alpha)</span>
+          </div>
+          <div class="pipeline-pill">
+            <span class="pill-icon">1:1</span>
+            <span id="dropzoneTrimHint">Auto-Trim + 10% Uniform Safe Padding</span>
+          </div>
+          <div class="pipeline-pill">
+            <span class="pill-icon pill-green">✓</span>
+            <span>Transparent WebP &lt; 200 KB</span>
+          </div>
+          <div class="pipeline-pill">
+            <span class="pill-icon pill-ai">✦</span>
+            <span id="dropzoneAiHint">AI Category Naming (gemini-2.5-flash)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Workspace Toolbar (Visible when 1+ images exist) -->
+    <section id="batchWorkspaceSection" class="batch-workspace hidden">
+      <div class="batch-toolbar">
+        <div class="toolbar-left">
+          <div class="batch-stats">
+            <span id="batchCountText" class="stat-primary">0 Images</span>
+            <span class="stat-dot">•</span>
+            <span id="batchSizeText" class="stat-secondary">0 KB total</span>
+            <span id="batchComplianceBadge" class="compliance-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>All &lt; 200 KB</span>
+            </span>
+          </div>
+
+          <div class="toolbar-sub-actions">
+            <button type="button" id="addMoreBtn" class="btn btn-outline btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add Images</span>
+            </button>
+
+            <button
+              type="button"
+              id="rerunAiAllBtn"
+              class="btn btn-ai-ghost btn-sm hidden"
+              title="Use Gemini Vision (gemini-2.5-flash) to auto-name images"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+              </svg>
+              <span>AI Auto-Name All</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <button type="button" id="clearAllBtn" class="btn btn-danger-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+            <span>Clear All</span>
+          </button>
+
+          <button type="button" id="mainDownloadBtn" class="btn btn-primary">
+            <span id="mainDownloadIcon" class="btn-icon-wrap"></span>
+            <span id="mainDownloadLabel">Download .webp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cardsGrid" class="cards-grid" aria-live="polite"></div>
+
+      <!-- Compact bottom drop strip to easily append more images -->
+      <div id="appendDropStrip" class="append-drop-strip" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Drag &amp; drop more images anywhere, or click here to append to this batch</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
